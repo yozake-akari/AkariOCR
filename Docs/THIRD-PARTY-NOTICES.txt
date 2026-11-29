@@ -1,0 +1,162 @@
+﻿THIRD-PARTY-NOTICES（第三者ソフトウェアのライセンス表記）
+AkariOCR バージョン 0.9.4（試作版）
+
+このプログラムは、以下の第三者のソフトウェアを使用しています。
+各ソフトウェアのライセンス本文は、このファイルの後半に記載しています。
+
+
+==============================================================================
+1. PDFsharp
+==============================================================================
+用途　　　：PDFの読み込みと、文字・構造情報の書き込み
+バージョン：6.2.4
+ライセンス：MIT License（本文は「ライセンス本文 A」）
+著作権表示：Copyright (c) 2005-2026 empira Software GmbH, Troisdorf (Cologne Area), Germany
+入手元　　：https://github.com/empira/PDFsharp（NuGet パッケージ「PDFsharp」）
+変更の有無：変更なし
+含まれるファイル：
+　PdfSharp.dll
+　PdfSharp.BarCodes.dll
+　PdfSharp.Charting.dll
+　PdfSharp.Cryptography.dll
+　PdfSharp.Quality.dll
+　PdfSharp.Shared.dll
+　PdfSharp.Snippets.dll
+　PdfSharp.System.dll
+　PdfSharp.WPFonts.dll
+備考　　　：PDFsharp 6.5 以降はライセンスが変更されています。本プログラムは MIT License で公開されている 6.2.4 を使用しています。
+
+
+==============================================================================
+2. .NET ライブラリ（PDFsharp が使用する部品）
+==============================================================================
+用途　　　：PDFsharp の動作に必要な .NET の標準的な部品
+ライセンス：MIT License（本文は「ライセンス本文 A」）
+著作権表示：Copyright (c) .NET Foundation and Contributors
+入手元　　：https://github.com/dotnet/runtime（各 NuGet パッケージ）
+変更の有無：変更なし
+バージョン：各 DLL のプロパティ（「詳細」タブの「製品バージョン」）のとおり
+含まれるファイル：
+　Microsoft.Bcl.AsyncInterfaces.dll
+　Microsoft.Extensions.DependencyInjection.Abstractions.dll
+　Microsoft.Extensions.Logging.Abstractions.dll
+　System.Buffers.dll
+　System.Memory.dll
+　System.Numerics.Vectors.dll
+　System.Runtime.CompilerServices.Unsafe.dll
+　System.Security.Cryptography.Pkcs.dll
+　System.Threading.Tasks.Extensions.dll
+
+
+==============================================================================
+3. NDLOCR-Lite（プログラムの一部、モデル、設定ファイル）
+==============================================================================
+用途　　　：文字の読み取り（レイアウト認識、文字列認識、読み順の整列）
+バージョン：ver.2.0.0
+ライセンス：クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）
+　　　　　　https://creativecommons.org/licenses/by/4.0/legalcode.ja
+著作権者　：国立国会図書館（National Diet Library, Japan）
+入手元　　：https://github.com/ndl-lab/ndlocr-lite
+含まれるもの：
+　・model フォルダーのモデル（deim-….onnx、parseq-….onnx）：変更なし
+　・config フォルダーの設定（ndl.yaml、NDLmoji.yaml）：変更なし
+　・AkariOCR.exe の文字読み取り部分：NDLOCR-Lite の Python プログラム（ocr.py、deim.py、parseq.py、
+　　ndl_parser.py、reading_order フォルダー）を C# に書き換えたもの
+変更の有無：変更あり（プログラム部分）。次の変更を加えています。
+　・Python から C# への書き換え
+　・可視化、XML・JSON などの出力、GUI の部分を省略
+　・文字ごとの確信度と2番目の候補を計算して付け加える処理を追加（読み取る文字は変えていません）
+　・行を文章のまとまり（段落）ごとに番号付けする処理を追加
+　・ページの向きの補正を追加（確信度が低いページを回して読み直す。設定でオフにできます）
+　・帳票の抜き出しのときだけ、図と判断されて中の文字が読まれなかった部分を、切り出して読み直す処理を追加
+保証の否認：NDLOCR-Lite は現状のまま提供されており、国立国会図書館は一切の保証をしていません
+　　　　　　（CC BY 4.0 第5条）。本プログラムは国立国会図書館が作成・推奨するものではありません。
+
+
+==============================================================================
+4. DINOv3（NDLOCR-Lite のレイアウト認識モデルの元になったモデル）
+==============================================================================
+NDLOCR-Lite のレイアウト認識モデル（deim-….onnx）は、Meta の DINOv3 を蒸留したモデルを
+バックボーンに使っています。このモデルの利用には、DINOv3 ライセンスが適用されます。
+ライセンス本文：同梱の DINOv3-LICENSE.md（https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md）
+このライセンスでは、軍事・戦争、核、諜報、武器の開発・使用などへの利用が禁止されています。
+
+
+==============================================================================
+5. ONNX Runtime
+==============================================================================
+用途　　　：モデルを動かすためのライブラリ
+バージョン：1.20.1
+ライセンス：MIT License（本文は「ライセンス本文 A」）
+著作権表示：Copyright (c) Microsoft Corporation
+入手元　　：https://github.com/microsoft/onnxruntime（NuGet パッケージ「Microsoft.ML.OnnxRuntime」）
+変更の有無：変更なし
+含まれるファイル：
+　Microsoft.ML.OnnxRuntime.dll
+　onnxruntime.dll
+　onnxruntime_providers_shared.dll
+
+
+==============================================================================
+6. 計算方法を再現したソフトウェア（Pillow、OpenCV、Python、NetworkX）
+==============================================================================
+NDLOCR-Lite（Python）と同じ読み取り結果にするため、NDLOCR-Lite が使っているライブラリの
+計算の手順を、元のソースコードを参考に C# で書き直しています（コードそのものは同梱していません）。
+それぞれのライセンスの全文は、licenses フォルダーにあります。
+
+・Pillow（画像の縮小のバイキュービック補間。Core\NdlOcr\ImageResize.cs）
+　Copyright © 1997-2011 by Secret Labs AB
+　Copyright © 1995-2011 by Fredrik Lundh and contributors
+　Copyright © 2010 by Jeffrey 'Alex' Clark and contributors
+　ライセンス：MIT-CMU License（licenses\Pillow-LICENSE.txt）
+　変更：C 言語の処理（Resample.c）を C# で書き直し、必要な部分だけにした
+
+・OpenCV（画像の縮小の線形補間 cv2.resize INTER_LINEAR。Core\NdlOcr\ImageResize.cs）
+　Copyright (C) 2000-2024, OpenCV のコントリビューター（Intel Corporation、Willow Garage、OpenCV Foundation ほか）
+　ライセンス：Apache License 2.0（licenses\OpenCV-Apache-2.0.txt）
+　変更：C++ の処理（resize.cpp）の計算の手順を C# で書き直し、必要な部分だけにした
+
+・Python（並べ替え list.sort の手順。Core\NdlOcr\ReadingOrder\PySort.cs）
+　Copyright (c) 2001 Python Software Foundation; All Rights Reserved
+　ライセンス：PSF License Agreement for Python（licenses\Python-LICENSE.txt）
+　変更：CPython の Objects/listobject.c の count_run と binarysort の手順を C# で書き直した。
+　　　　64個以上の要素の並べ替え（ギャロップ）は簡略化している
+
+・NetworkX（経路をたどる順番 all_simple_paths。Core\NdlOcr\ReadingOrder\SmoothOrder.cs）
+　Copyright (c) 2004-2026, NetworkX Developers
+　ライセンス：3条項 BSD ライセンス（licenses\NetworkX-LICENSE.txt）
+　変更：経路をたどる順番を同じにするため、手順を C# で書き直した
+
+
+==============================================================================
+同梱していないもの
+==============================================================================
+・Microsoft.Windows.SDK.Contracts
+　プログラムを作る（コンパイルする）ときだけ使う参照情報で、本プログラムには含まれていません。
+
+
+##############################################################################
+ライセンス本文 A：MIT License
+##############################################################################
+
+MIT License
+
+Copyright (c) <上記の各ソフトウェアの著作権表示を参照>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

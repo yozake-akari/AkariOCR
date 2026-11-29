@@ -1,0 +1,1 @@
+﻿ここに NDLOCR-Lite の .onnx ファイル（deim-… と parseq-… の4つ）を置く。

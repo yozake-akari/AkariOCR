@@ -1,0 +1,112 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 本番用の画面付きプログラム（AkariOCR.exe） -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AkariOCR</AssemblyName>
+    <Product>AkariOCR</Product>
+    <AssemblyTitle>AkariOCR</AssemblyTitle>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>OcrApp</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- ONNX Runtime は64ビット版を使う。AnyCPU や x86 にしないこと -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+
+    <!-- 出力先を bin\Debug\ または bin\Release\ に固定する -->
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+    <!-- ソースは明示的に指定する（共通部分は ..\Core から取り込む） -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <Version>0.9.4</Version>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+
+  <!-- 共通部分（OCR・PDF処理） -->
+  <ItemGroup>
+    <Compile Include="..\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!--
+    Windows.Data.Pdf（PDFの画像化）を .NET Framework から使うための参照情報。
+    ビルド時だけ使うもので、実行するPCに Windows SDK は不要。
+    初回ビルド時に Visual Studio が NuGet から自動取得する（家のPCでのみ通信が発生）。
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.28000.2957" />
+  </ItemGroup>
+
+  <!--
+    PDFへの書き込み：PDFsharp 6.2.4（MITライセンス）に固定する。
+    【重要】PDFsharp 6.5 以降は AGPL または商用ライセンスに変更されているため、
+    Visual Studio の NuGet 画面で「更新」が表示されても、絶対に更新しないこと。
+    Version="[6.2.4]" の角かっこは「この版だけを使う」という指定。
+  -->
+  <ItemGroup>
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+  </ItemGroup>
+
+  <!--
+    ONNX Runtime（MITライセンス、Microsoft）。NDLOCR-Lite のモデルを動かすためのライブラリ。
+    初回ビルド時に Visual Studio が NuGet から取得する（家のPCでのみ通信が発生）。実行時には通信しない。
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
+  </ItemGroup>
+
+  <!--
+    NDLOCR-Lite のモデルと設定。..\NdlModels\model と ..\NdlModels\config に置くと、
+    ビルド時に EXE のフォルダーの model\ と config\ へコピーされる。
+    モデルはソース（GitHub）には含めず、配布用 ZIP にだけ入れる。
+  -->
+  <ItemGroup>
+    <None Include="..\NdlModels\model\*.onnx" Link="model\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\NdlModels\config\*.yaml" Link="config\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+  <!--
+    配布用フォルダーの作成（Release ビルドのときだけ）
+    ..\dist\AkariOCR\ に、配布に必要なファイルだけをコピーする。
+      含める：AkariOCR.exe、AkariOCR.exe.config、DLL、model\ と config\（NDLOCR-Lite のモデル）、..\Docs\ の説明書とライセンス表記
+      含めない：AkariOCR.pdb（開発用）
+    コピーするだけで、ファイルの削除は行わない。
+    以前のビルドで作ったファイルが残っていると混ざるので、作り直す前に dist フォルダーを手で削除しておくこと。
+  -->
+  <Target Name="CreateDistribution" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <DistDir>$(MSBuildProjectDirectory)\..\dist\AkariOCR\</DistDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <DistFiles Include="$(OutDir)AkariOCR.exe;$(OutDir)AkariOCR.exe.config;$(OutDir)*.dll" />
+      <DistFiles Include="$(MSBuildProjectDirectory)\..\Docs\*.txt;$(MSBuildProjectDirectory)\..\Docs\*.md" />
+      <DistModels Include="$(OutDir)model\*.onnx" />
+      <DistConfig Include="$(OutDir)config\*.yaml" />
+      <DistLicenses Include="$(MSBuildProjectDirectory)\..\Docs\licenses\*.txt" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DistFiles)" DestinationFolder="$(DistDir)" />
+    <Copy SourceFiles="@(DistModels)" DestinationFolder="$(DistDir)model\" />
+    <Copy SourceFiles="@(DistConfig)" DestinationFolder="$(DistDir)config\" />
+    <Copy SourceFiles="@(DistLicenses)" DestinationFolder="$(DistDir)licenses\" />
+    <Message Importance="high" Text="配布用フォルダーを作成しました：$(DistDir)" />
+  </Target>
+
+</Project>

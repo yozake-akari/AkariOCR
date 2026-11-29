@@ -1,0 +1,1 @@
+﻿ここに ndl.yaml と NDLmoji.yaml を置く。

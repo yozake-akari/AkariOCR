@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NDLOCR-Lite のモデルを C# から動かす試作の確認用プログラム -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>NdlOcrTest</AssemblyName>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>OcrApp</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- ONNX Runtime は64ビット版を使う。AnyCPU や x86 にしないこと -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Version>0.9.4</Version>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+
+  <!-- 共通部分（NDLOCR-Lite の移植） -->
+  <ItemGroup>
+    <Compile Include="..\Core\NdlOcr\**\*.cs" Link="Core\NdlOcr\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+  <!--
+    ONNX Runtime（MITライセンス、Microsoft）。モデルを動かすためのライブラリ。
+    初回ビルド時に Visual Studio が NuGet から取得する（家のPCでのみ通信が発生）。
+    実行時には通信しない。
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
+  </ItemGroup>
+
+  <!--
+    NDLOCR-Lite のモデルと設定。..\NdlModels\model と ..\NdlModels\config に置くと、
+    ビルド時に EXE のフォルダーの model\ と config\ へコピーされる。
+  -->
+  <ItemGroup>
+    <None Include="..\NdlModels\model\*.onnx" Link="model\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\NdlModels\config\*.yaml" Link="config\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

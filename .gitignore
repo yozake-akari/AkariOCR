@@ -1,0 +1,16 @@
+# Visual Studio の作業用ファイル
+.vs/
+*.user
+*.suo
+
+# ビルドの結果（GitHub には上げない）
+bin/
+obj/
+dist/
+
+# NDLOCR-Lite のモデルと設定（GitHub には上げない。配布用 ZIP にだけ入れる）
+NdlModels/model/*.onnx
+NdlModels/config/*.yaml
+
+# 確認用プログラムのログ
+NdlOcrTest_log.txt
